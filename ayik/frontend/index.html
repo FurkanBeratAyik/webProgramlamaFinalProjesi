@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ayık Ders Notları — Anasayfa</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">
+    <div class="logo">ADN</div>
+    <div class="brand-text">
+      <h1>Ayık Ders Notları</h1>
+      <p class="muted">Anasayfa</p>
+    </div>
+  </div>
+
+  <nav class="main-nav" aria-label="Ana navigasyon">
+    <a href="girisYap-kaydol.html">Giriş/Kayıt</a>
+    <a href="sohbet.html">Sohbet</a>
+    <a href="profilim.html">Profilim</a>
+    <a href="hakkimizda.html">Hakkımızda</a>
+  </nav>
+
+  <div class="user-area" id="user-area">Giriş Yapılmadı</div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-left">
+      <p class="eyebrow"> Ücretsiz Notlar • Canlı Sohbet</p>
+      <h2>Hazır mısın? Çalışmaya Başla!</h2>
+      <p class="lead">Ders Metaryalleri</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="main-container">
+        <div class="sidebar">
+            <div class="section-box" id="box-siniflar">
+                <h3>Sınıflar</h3>
+                <div id="sinif-listesi" class="list-container">
+                    </div>
+            </div>
+
+            <div class="section-box" id="box-dersler">
+                <h3>Dersler</h3>
+                <div id="ders-listesi" class="list-container">
+                    <p class="placeholder">Önce sınıf seçiniz.</p>
+                </div>
+            </div>
+
+            <div class="section-box" id="box-konular">
+                <h3>Konular</h3>
+                <div id="konu-listesi" class="list-container">
+                    <p class="placeholder">Ders seçiniz.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div id="pdf-container" style="display:none;">
+                <div class="pdf-header">
+                    <h3 id="pdf-baslik">Ders Notu</h3>
+                </div>
+                <iframe id="pdf-viewer" src=""></iframe>
+            </div>
+            <div id="welcome-message">
+                <h2>Hoş Geldiniz</h2>
+                <p>Notları görüntülemek için soldaki menüden seçim yapınız.</p>
+            </div>
+        </div>
+    </div>
+
+<footer class="site-footer">
+  <div class="container-sm">
+    <small class="muted">© Ayık Ders Notları 2025</small>
+  </div>
+</footer>
+
+<!-- kullanıcı sözleşmesi -->
+<div id="agreement-modal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Kullanıcı Sözleşmesi</h2>
+    </div>
+    <div class="modal-body">
+      <p>Ayık Ders Notları platformuna hoş geldiniz.</p>
+      <ul class="agreement-list">
+        <li><strong>Saygı ve Davranış:</strong> Diğer kullanıcılara karşı küfür, hakaret ve aşağılayıcı söylemler kesinlikle yasaktır.</li>
+        <li><strong>Veri Politikası:</strong> Kullanıcı adınız ve temel bağlantı bilgileriniz sistem güvenliği ve istatistik için saklanabilir.</li>
+        <li><strong>Telif Hakkı:</strong> Ders Notlarının tüm hakları saklıdır. İzinsiz paylaşılması veya kopyalanması yasaktır.</li>
+      </ul>
+      
+      <div class="modal-consent">
+        <label class="consent-label">
+          <input type="checkbox" id="consent-check">
+          <span>Yukarıdaki maddeleri okudum ve anladım.</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="accept-btn" class="btn primary full-width" disabled>Kabul Et ve Devam Et</button>
+    </div>
+  </div>
+</div>
+
+<script src="index-script.js"></script>
+
+</body>
+</html>

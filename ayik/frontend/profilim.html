@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Profilim — Ayık Ders Notları</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">
+    <div class="logo">ADN</div>
+    <div class="brand-text">
+      <h1>Ayık Ders Notları</h1>
+      <p class="muted">Profilim</p>
+    </div>
+  </div>
+
+  <nav class="main-nav">
+    <a href="index.html">Anasayfa</a>
+    <a href="sohbet.html">Sohbet</a>
+    <button id="btn-logout" class="btn outline" style="font-size:0.9rem; padding:6px 12px;">Çıkış Yap</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="cards" style="grid-template-columns: 1fr; max-width: 600px; margin: 0 auto;">
+    
+    <div class="card profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar-wrapper">
+            <img id="profile-img" src="" alt="Profil" class="profile-img hidden">
+            <div id="profile-placeholder" class="avatar profile-placeholder">?</div>
+            
+            <label for="file-upload" class="avatar-edit-btn">
+                <span>📷</span>
+            </label>
+            <input id="file-upload" type="file" accept="image/*" style="display:none">
+        </div>
+        
+        <div class="profile-info">
+            <h2 id="user-name">Yükleniyor...</h2>
+            <p class="muted">Üyelik Tarihi: <span id="join-date">-</span></p>
+        </div>
+      </div>
+
+      <hr style="border:0; border-top:1px solid rgba(255,255,255,0.05); margin:20px 0;">
+      
+      <h3>Profil Düzenle</h3>
+      <div class="form-group" style="margin-bottom: 20px;">
+          <label for="new-username-input" style="display:block; margin-bottom:5px; font-size:0.9rem; color:#919191;">Yeni Kullanıcı Adı</label>
+          <div style="display:flex; gap:10px;">
+              <input type="text" id="new-username-input" placeholder="Yeni adınız..." style="flex:1; padding:8px; border:1px solid rgba(255, 255, 255, 0.2); border-radius:4px; background: rgba(0, 0, 0, 0.2); color: white;">
+              <button id="btn-update-username" class="btn primary" style="padding:8px 15px;">Güncelle</button>
+          </div>
+      </div>
+
+      <hr style="border:0; border-top:1px solid rgba(255,255,255,0.05); margin:20px 0;">
+
+      <h3>Hesap Ayarları</h3>
+      <p class="muted" style="margin-bottom:15px">Hesabınızı silerseniz tüm verileriniz kalıcı olarak kaybolur.</p>
+      
+      <button id="btn-delete-account" class="btn" style="background:rgba(239, 68, 68, 0.1); color:#fca5a5; border:1px solid rgba(239, 68, 68, 0.2); width:100%">
+        Hesabımı Kalıcı Olarak Sil
+      </button>
+    </div>
+
+<footer class="site-footer">
+  <div class="container-sm">
+    <small class="muted">© Ayık Ders Notları 2025</small>
+  </div>
+</footer>
+  </div>
+</main>
+
+<script>
+    const token = localStorage.getItem('bozok_token');
+    const username = localStorage.getItem('bozok_user');
+
+    // Oturum Kontrolü
+    if(!token || !username) {
+        window.location.href = 'girisYap-kaydol.html';
+    }
+
+    // Elemanlar
+    const nameEl = document.getElementById('user-name');
+    const dateEl = document.getElementById('join-date');
+    const imgEl = document.getElementById('profile-img');
+    const placeholderEl = document.getElementById('profile-placeholder');
+    const fileInput = document.getElementById('file-upload');
+
+    // 1. Profil Verilerini Çek
+    async function loadProfile() {
+        nameEl.textContent = username;
+        
+        try {
+            const res = await fetch('/api/profile', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ username, token })
+            });
+            const json = await res.json();
+            
+            if(json.ok) {
+                // Tarihi formatla
+                const date = new Date(json.data.createDate);
+                dateEl.textContent = date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+            } else {
+                alert('Oturum süreniz dolmuş olabilir.');
+                logout();
+            }
+        } catch(e) {
+            console.error('Bağlantı hatası');
+        }
+    }
+    
+    // 2. --- KULLANICI ADI GÜNCELLEME ---
+    document.getElementById('btn-update-username').addEventListener('click', async () => {
+        const newNameInput = document.getElementById('new-username-input');
+        const newName = newNameInput.value.trim();
+
+        if(!newName) return alert('Lütfen bir isim yazın.');
+
+        if(confirm(username + ' olan adınızı ' + newName + ' olarak değiştirmek istiyor musunuz?')) {
+            try {
+                const res = await fetch('/api/update-username', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ 
+                        currentUsername: username, 
+                        newUsername: newName, 
+                        token: token 
+                    })
+                });
+                const json = await res.json();
+
+                if(json.ok) {
+                    alert('Başarılı! Lütfen yeni adınızla tekrar giriş yapın.');
+                    // Avatarı yeni isme taşı 
+                    const oldAvatar = localStorage.getItem('bozok_avatar_' + username);
+                    if(oldAvatar) {
+                        localStorage.setItem('bozok_avatar_' + newName, oldAvatar);
+                        localStorage.removeItem('bozok_avatar_' + username);
+                    }
+                    logout(); // Çıkış yaptır ki yeni isimle girsin
+                } else {
+                    alert('Hata: ' + json.message);
+                }
+            } catch(e) {
+                console.error(e);
+                alert('Sunucu hatası.');
+            }
+        }
+    });
+
+    // 3. Profil Fotoğrafı (Sadece Tarayıcıda/Localstorage Sakla)
+    function loadAvatar() {
+        const storedImg = localStorage.getItem('bozok_avatar_' + username);
+        if(storedImg) {
+            imgEl.src = storedImg;
+            imgEl.classList.remove('hidden');
+            placeholderEl.style.display = 'none';
+        } else {
+            placeholderEl.textContent = username.charAt(0).toUpperCase();
+        }
+    }
+
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const result = e.target.result;
+                // Ekrana bas
+                imgEl.src = result;
+                imgEl.classList.remove('hidden');
+                placeholderEl.style.display = 'none';
+                // LocalStorage'a kaydet (Anahtar kullanıcı adına özel olsun)
+                localStorage.setItem('bozok_avatar_' + username, result);
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 4. Çıkış Yap
+    function logout() {
+        localStorage.removeItem('bozok_token');
+        localStorage.removeItem('bozok_user');
+        window.location.href = 'girisYap-kaydol.html';
+    }
+    document.getElementById('btn-logout').addEventListener('click', logout);
+
+    // 5. Hesabı Sil
+    document.getElementById('btn-delete-account').addEventListener('click', async () => {
+        if(confirm('EMİN MİSİNİZ? Bu işlem geri alınamaz!')) {
+            try {
+                const res = await fetch('/api/delete', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ username, token })
+                });
+                const json = await res.json();
+                if(json.ok) {
+                    alert('Hesabınız silindi. Hoşçakalın.');
+                    // Avatarı da yerelden temizle
+                    localStorage.removeItem('bozok_avatar_' + username);
+                    logout();
+                } else {
+                    alert(json.message);
+                }
+            } catch(e) {
+                alert('Sunucu hatası.');
+            }
+        }
+    });
+
+    // Başlat
+    loadProfile();
+    loadAvatar();
+</script>
+</body>
+</html>

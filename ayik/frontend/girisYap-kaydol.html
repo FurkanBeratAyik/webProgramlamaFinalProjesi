@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Giriş/Kayıt — Ayık Ders Notları</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header small">
+  <div class="brand">
+    <div class="logo">ADN</div>
+    <div class="brand-text">
+      <h1>Ayık Ders Notları</h1>
+      <p class="muted">Giriş Yap / Kaydol</p>
+    </div>
+  </div>
+
+  <nav class="main-nav" aria-label="Ana navigasyon">
+    <a href="index.html">Anasayfa</a>
+    <a href="sohbet.html">Sohbet</a>
+    <a href="hakkimizda.html">Hakkımızda</a>
+  </nav>
+</header>
+
+<main class="container auth-page">
+  <section class="auth-wrapper">
+    <div class="auth-tabs" role="tablist" aria-label="Giriş ve kayıt">
+      <button id="tab-login" class="tab active" role="tab" aria-selected="true">Giriş Yap</button>
+      <button id="tab-register" class="tab" role="tab" aria-selected="false">Kaydol</button>
+    </div>
+
+    <div class="auth-forms">
+      <form id="login-form" class="auth-form" autocomplete="on">
+        <label>Kullanıcı adı
+          <input name="username" type="text" required minlength="3" maxlength="32" />
+        </label>
+        <label>Parola
+          <input name="password" type="password" required minlength="6" />
+        </label>
+        <div class="form-row">
+          <button class="btn primary" type="submit">Giriş Yap</button>
+          <button type="button" id="login-guest" class="btn outline">Misafir Olarak Devam Et</button>
+        </div>
+        <div id="login-msg" class="form-msg" aria-live="polite"></div>
+      </form>
+
+      <form id="register-form" class="auth-form hidden" autocomplete="on">
+        <label>Kullanıcı adı
+          <input name="username" type="text" required minlength="3" maxlength="32" />
+        </label>
+        <label>Parola
+          <input name="password" type="password" required minlength="6" />
+        </label>
+        <div class="form-row">
+          <button class="btn primary" type="submit">Kaydol</button>
+        </div>
+        <div id="register-msg" class="form-msg" aria-live="polite"></div>
+      </form>
+    </div>
+
+<footer class="site-footer">
+  <div class="container-sm">
+    <small class="muted">© Ayık Ders Notları 2025</small>
+  </div>
+</footer>
+
+  </section>
+</main>
+
+<script>
+  // Tabs (Mevcut kod)
+  const tabLogin = document.getElementById('tab-login');
+  const tabRegister = document.getElementById('tab-register');
+  const loginForm = document.getElementById('login-form');
+  const registerForm = document.getElementById('register-form');
+
+  function showLogin() {
+    tabLogin.classList.add('active'); tabRegister.classList.remove('active');
+    loginForm.classList.remove('hidden'); registerForm.classList.add('hidden');
+    tabLogin.setAttribute('aria-selected','true');
+    tabRegister.setAttribute('aria-selected','false');
+  }
+  function showRegister() {
+    tabRegister.classList.add('active'); tabLogin.classList.remove('active');
+    registerForm.classList.remove('hidden'); loginForm.classList.add('hidden');
+    tabRegister.setAttribute('aria-selected','true');
+    tabLogin.setAttribute('aria-selected','false');
+  }
+  tabLogin.addEventListener('click', showLogin);
+  tabRegister.addEventListener('click', showRegister);
+
+  // API Fonksiyonu
+  async function apiPost(path, data) {
+    try {
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch(e) {
+      return {ok:false, message:'Sunucuya bağlanılamadı'};
+    }
+  }
+
+  // --- GİRİŞ YAP ---
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('login-msg');
+    msg.textContent = 'Giriş deneniyor...';
+    msg.style.color = 'var(--accent)'; // Yükleniyor rengi
+
+    const fd = new FormData(loginForm);
+    const username = fd.get('username').trim();
+    const password = fd.get('password');
+
+    const res = await apiPost('/api/login', {username, password});
+    
+    if (res.ok) {
+        // Token ve Kullanıcı adını sakla
+        localStorage.setItem('bozok_token', res.token);
+        localStorage.setItem('bozok_user', res.username);
+        
+        msg.textContent = 'Giriş başarılı! Yönlendiriliyorsunuz...';
+        setTimeout(()=> location.href='profilim.html', 1000); // Profil sayfasına yönlendir
+    } else {
+        msg.textContent = res.message || 'Giriş başarısız';
+        msg.style.color = '#ef4444'; // Hata rengi (kırmızımsı)
+    }
+  });
+
+  // --- KAYIT OL ---
+  registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('register-msg');
+    msg.textContent = 'Kayıt deneniyor...';
+    
+    const fd = new FormData(registerForm);
+    const username = fd.get('username').trim();
+    const password = fd.get('password');
+
+    const res = await apiPost('/api/register', {username, password});
+
+    if (res.ok) {
+        msg.textContent = 'Kayıt başarılı! Şimdi giriş yapabilirsiniz.';
+        setTimeout(() => showLogin(), 1500); // Otomatik olarak giriş sekmesine geçir
+    } else {
+        msg.textContent = res.message || 'Kayıt başarısız';
+        msg.style.color = '#ef4444';
+    }
+  });
+
+  // Misafir Girişi
+  document.getElementById('login-guest').addEventListener('click', () => {
+    localStorage.removeItem('bozok_user');
+    localStorage.removeItem('bozok_token');
+    alert('Misafir moduyla devam ediyorsunuz.');
+    location.href = 'index.html';
+  });
+</script>
+</body>
+</html>
